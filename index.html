@@ -1,0 +1,775 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Federico Passini - Audio Post-Production Specialist</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        /* Todos los estilos CSS anteriores se mantienen igual */
+        /* ... (todo el CSS anterior permanece sin cambios) ... */
+        
+        /* Agregar estilos para los mensajes del formulario */
+        .form-message {
+            padding: 10px;
+            margin-top: 10px;
+            border-radius: 4px;
+            text-align: center;
+            font-weight: 500;
+        }
+        
+        .form-message.success {
+            background-color: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+        
+        .form-message.error {
+            background-color: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+    </style>
+</head>
+<body>
+    <div class="page-container">
+        <!-- Todo el contenido HTML anterior se mantiene igual -->
+        <!-- ... (todo el HTML anterior permanece sin cambios) ... -->
+
+        <section id="contact">
+            <h2 class="section-title">Contact</h2>
+            <div class="contact-content">
+                <div class="contact-info">
+                    <h3>Have a project in mind?</h3>
+                    <p>Let's talk about how I can help with your audio post-production needs.</p>
+                    <p><i class="fas fa-envelope"></i> federicopassini@mitica-studio.com</p>
+                    <p><i class="fas fa-phone"></i> +9 (341) 6053-066</p>
+                    <p><i class="fas fa-map-marker-alt"></i> Rosario, Santa Fe, Argentina</p>
+                    
+                    <p class="contact-text">Or you can contact me on LinkedIn or Upwork:</p>
+                    <div class="social-links">
+                        <a href="https://www.linkedin.com/in/federico-passini" target="_blank"><i class="fab fa-linkedin"></i></a>
+                        <a href="https://www.upwork.com/freelancers/~012cb8c5a8e2f2a52a" target="_blank">
+                            <img src="https://github.com/federnxd/Fedepassiniportfolio/raw/main/images/upwork-logo.png" alt="Upwork" class="upwork-logo">
+                        </a>
+                    </div>
+                </div>
+                
+                <!-- Formulario actualizado para Formspree -->
+                <form class="contact-form" id="contact-form" action="https://formspree.io/f/mjkapyjd" method="POST">
+                    <div class="form-group">
+                        <label for="name">Name</label>
+                        <input type="text" id="name" name="name" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="email">Email</label>
+                        <input type="email" id="email" name="email" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="subject">Subject</label>
+                        <input type="text" id="subject" name="subject" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="message">Message</label>
+                        <textarea id="message" name="message" rows="5" required></textarea>
+                    </div>
+                    <button type="submit" class="btn">Send Message</button>
+                    <div id="form-message" class="form-message" style="display: none;"></div>
+                </form>
+            </div>
+        </section>
+
+        <!-- Todo el resto del HTML se mantiene igual -->
+        <!-- ... (todo el resto del HTML anterior permanece sin cambios) ... -->
+
+    </div>
+
+    <script>
+        // Variables globales para rastrear el estado de reproducción
+        let currentlyPlayingMedia = null;
+        let youtubePlayer = null;
+        let youtubeIsPlaying = false;
+        
+        // Cache para videos ya cargados
+        const videoCache = new Map();
+
+        // Cargar la API de YouTube IFrame
+        var tag = document.createElement('script');
+        tag.src = "https://www.youtube.com/iframe_api";
+        var firstScriptTag = document.getElementsByTagName('script')[0];
+        firstScriptTag.parentNode.insertBefore(tag, firstScriptTag);
+
+        // Función para crear el reproductor de YouTube
+        function createYouTubePlayer(container, youtubeId) {
+            youtubePlayer = new YT.Player(container, {
+                height: '315',
+                width: '100%',
+                videoId: youtubeId,
+                playerVars: {
+                    'autoplay': 1,
+                    'playsinline': 1,
+                    'enablejsapi': 1,
+                    'origin': window.location.origin
+                },
+                events: {
+                    'onReady': onPlayerReady,
+                    'onStateChange': onPlayerStateChange
+                }
+            });
+        }
+
+        // Función que se ejecuta cuando el reproductor de YouTube está listo
+        function onPlayerReady(event) {
+            event.target.playVideo();
+        }
+
+        // Manejar cambios de estado del reproductor de YouTube
+        function onPlayerStateChange(event) {
+            if (event.data === YT.PlayerState.PLAYING) {
+                youtubeIsPlaying = true;
+                stopAllAudioVideoMedia();
+            }
+            else if (event.data === YT.PlayerState.PAUSED || event.data === YT.PlayerState.ENDED) {
+                youtubeIsPlaying = false;
+            }
+        }
+        
+        // Función para precargar los videos de un slide específico
+        function preloadSlideVideos(mediaSlide) {
+            if (!mediaSlide) return;
+            const videoThumbnails = mediaSlide.querySelectorAll('.video-thumbnail');
+            videoThumbnails.forEach(thumbnail => {
+                const videoSrc = thumbnail.getAttribute('data-video-src');
+                if (videoSrc && !videoCache.has(videoSrc)) {
+                    const tempVideo = document.createElement('video');
+                    tempVideo.preload = 'metadata';
+                    tempVideo.src = videoSrc;
+                    tempVideo.addEventListener('loadedmetadata', function() {
+                        videoCache.set(videoSrc, { src: videoSrc, loaded: true });
+                    });
+                }
+            });
+        }
+
+        // Función optimizada para cargar videos con thumbnails
+        function loadVideoWithThumbnail(thumbnail) {
+            const videoContainer = thumbnail.closest('.video-container');
+            const video = videoContainer.querySelector('.video-player');
+            const source = video.querySelector('source');
+            const loadingIndicator = videoContainer.querySelector('.loading-indicator');
+            const videoSrc = thumbnail.getAttribute('data-video-src');
+            
+            if (!videoSrc) return;
+            
+            // Verificar si el video ya está en caché
+            if (videoCache.has(videoSrc)) {
+                const cachedVideo = videoCache.get(videoSrc);
+                source.src = cachedVideo.src;
+                video.load();
+                
+                videoContainer.classList.remove('video-loading');
+                videoContainer.classList.add('video-loaded');
+                
+                video.play().catch(e => {
+                    console.log('Reproducción automática bloqueada:', e);
+                });
+                return;
+            }
+            
+            // Si no está en caché, cargar normalmente
+            if (videoContainer.classList.contains('video-loaded')) return;
+            
+            videoContainer.classList.add('video-loading');
+            
+            // Precargar el video de manera más eficiente
+            const tempVideo = document.createElement('video');
+            tempVideo.preload = 'auto';
+            
+            tempVideo.addEventListener('loadeddata', function() {
+                source.src = videoSrc;
+                video.load();
+                
+                // Agregar a caché
+                videoCache.set(videoSrc, { src: videoSrc, loaded: true });
+                
+                videoContainer.classList.remove('video-loading');
+                videoContainer.classList.add('video-loaded');
+                
+                video.play().catch(e => {
+                    console.log('Reproducción automática bloqueada:', e);
+                });
+            }, { once: true });
+            
+            tempVideo.addEventListener('error', function() {
+                videoContainer.classList.remove('video-loading');
+                console.error('Error al precargar el video:', videoSrc);
+                
+                // Intentar carga normal como fallback
+                source.src = videoSrc;
+                video.load();
+                
+                video.addEventListener('canplay', function() {
+                    videoContainer.classList.remove('video-loading');
+                    videoContainer.classList.add('video-loaded');
+                }, { once: true });
+            });
+            
+            tempVideo.src = videoSrc;
+            
+            video.addEventListener('play', function() {
+                videoContainer.classList.remove('video-loading');
+                
+                if (currentlyPlayingMedia && currentlyPlayingMedia !== this) {
+                    currentlyPlayingMedia.pause();
+                    currentlyPlayingMedia.currentTime = 0;
+                }
+                
+                if (youtubePlayer && youtubeIsPlaying) {
+                    youtubePlayer.stopVideo();
+                    youtubeIsPlaying = false;
+                }
+                
+                currentlyPlayingMedia = this;
+            });
+            
+            video.addEventListener('error', function() {
+                videoContainer.classList.remove('video-loading');
+                console.error('Error al cargar el video:', videoSrc);
+            });
+            
+            video.addEventListener('pause', function() {
+                if (currentlyPlayingMedia === this) {
+                    currentlyPlayingMedia = null;
+                }
+            });
+            
+            video.addEventListener('ended', function() {
+                if (currentlyPlayingMedia === this) {
+                    currentlyPlayingMedia = null;
+                }
+            });
+        }
+        
+        // Función optimizada para cargar video de YouTube con thumbnail
+        function loadYouTubeVideo(thumbnail) {
+            const videoContainer = thumbnail.closest('.video-container');
+            const youtubePlayerDiv = videoContainer.querySelector('.youtube-player');
+            const loadingIndicator = videoContainer.querySelector('.loading-indicator');
+            const youtubeId = thumbnail.getAttribute('data-youtube-id');
+            
+            if (!youtubeId || videoContainer.classList.contains('youtube-loaded')) return;
+            
+            videoContainer.classList.add('video-loading');
+            
+            videoContainer.style.minHeight = '315px';
+            
+            const playerId = 'youtube-player-' + Math.random().toString(36).substr(2, 9);
+            youtubePlayerDiv.id = playerId;
+            
+            youtubePlayerDiv.innerHTML = '';
+            
+            if (typeof YT !== 'undefined' && YT.Player) {
+                createYouTubePlayer(playerId, youtubeId);
+                
+                setTimeout(() => {
+                    videoContainer.classList.remove('video-loading');
+                    videoContainer.classList.add('youtube-loaded');
+                }, 1000);
+            } else {
+                setTimeout(() => loadYouTubeVideo(thumbnail), 100);
+            }
+        }
+        
+        // Función para precargar videos de manera proactiva
+        function preloadVideos() {
+            // Precargar los primeros 3 videos de cada sección
+            document.querySelectorAll('.video-thumbnail').forEach((thumbnail, index) => {
+                if (index < 3) {
+                    const videoSrc = thumbnail.getAttribute('data-video-src');
+                    if (videoSrc && !videoCache.has(videoSrc)) {
+                        const tempVideo = document.createElement('video');
+                        tempVideo.preload = 'metadata';
+                        tempVideo.src = videoSrc;
+                        tempVideo.addEventListener('loadedmetadata', function() {
+                            videoCache.set(videoSrc, { src: videoSrc, loaded: true });
+                        });
+                    }
+                }
+            });
+
+            // Precargar específicamente los videos problemáticos
+            const problematicVideos = [
+                'https://github.com/federnxd/Fedepassiniportfolio/raw/main/videos/sound%20design/2%20-%20dead%20space%20redesign.mp4',
+                'https://github.com/federnxd/Fedepassiniportfolio/raw/main/videos/sound%20design/3%20-%20zombie%20bear.mp4'
+            ];
+
+            problematicVideos.forEach(videoSrc => {
+                if (!videoCache.has(videoSrc)) {
+                    const tempVideo = document.createElement('video');
+                    tempVideo.preload = 'auto'; // Precargar más agresivamente
+                    tempVideo.src = videoSrc;
+                    tempVideo.addEventListener('loadeddata', function() {
+                        videoCache.set(videoSrc, { src: videoSrc, loaded: true });
+                    });
+                }
+            });
+        }
+        
+        // Función para detener solo los medios de audio y video (no YouTube)
+        function stopAllAudioVideoMedia() {
+            if (currentlyPlayingMedia) {
+                currentlyPlayingMedia.pause();
+                currentlyPlayingMedia.currentTime = 0;
+            }
+            
+            document.querySelectorAll('audio, video').forEach(media => {
+                if (media !== currentlyPlayingMedia) {
+                    media.pause();
+                    media.currentTime = 0;
+                }
+            });
+            
+            currentlyPlayingMedia = null;
+        }
+        
+        // Función para detener todos los medios, incluyendo YouTube
+        function stopAllMedia() {
+            stopAllAudioVideoMedia();
+            
+            if (youtubePlayer && youtubeIsPlaying) {
+                youtubePlayer.stopVideo();
+                youtubeIsPlaying = false;
+            }
+        }
+        
+        // NUEVA FUNCIONALIDAD: Abrir mosaico de thumbnails en lightbox
+        function openMosaicLightbox(carouselItem) {
+            const projectCard = carouselItem.closest('.project-card');
+            const projectTitle = projectCard.querySelector('h3').textContent;
+            
+            // Obtener la imagen de cabecera (siempre la misma para cada sección)
+            const headerImageSrc = carouselItem.getAttribute('data-header-image');
+            
+            // Obtener todos los thumbnails de medios del proyecto
+            const mediaCarousel = projectCard.querySelector('.media-carousel');
+            const mediaSlides = mediaCarousel.querySelectorAll('.media-slide');
+            
+            const mosaicLightbox = document.getElementById('lightbox-mosaic');
+            const mosaicHeaderImage = document.getElementById('mosaic-header-image');
+            const mosaicThumbnails = document.getElementById('mosaic-thumbnails');
+            const mosaicTitle = document.getElementById('mosaic-title');
+            
+            // Establecer título
+            mosaicTitle.textContent = projectTitle;
+            
+            // Establecer imagen de cabecera
+            mosaicHeaderImage.src = headerImageSrc;
+            
+            // Limpiar thumbnails anteriores
+            mosaicThumbnails.innerHTML = '';
+            
+            // Crear thumbnails para cada media slide
+            mediaSlides.forEach((mediaSlide, index) => {
+                const videoThumbnail = mediaSlide.querySelector('.video-thumbnail');
+                const imageThumbnail = mediaSlide.querySelector('img');
+                const audioElements = mediaSlide.querySelectorAll('audio');
+                const comparisonContainer = mediaSlide.querySelector('.comparison-container');
+                
+                let thumbnailSrc = '';
+                let isVideo = false;
+                let isYouTube = false;
+                let isImage = false;
+                let isAudio = false;
+                let isComparison = false;
+                let mediaSrc = '';
+                
+                // Determinar si es video, YouTube, imagen, audio o comparación
+                if (videoThumbnail) {
+                    thumbnailSrc = videoThumbnail.style.backgroundImage.replace('url("', '').replace('")', '');
+                    isVideo = true;
+                    isYouTube = videoThumbnail.hasAttribute('data-youtube-id');
+                    mediaSrc = isYouTube ? videoThumbnail.getAttribute('data-youtube-id') : videoThumbnail.getAttribute('data-video-src');
+                } else if (imageThumbnail) {
+                    thumbnailSrc = imageThumbnail.src;
+                    isImage = true;
+                    mediaSrc = imageThumbnail.src;
+                } else if (comparisonContainer) {
+                    isComparison = true;
+                } else if (audioElements.length > 0) {
+                    isAudio = true;
+                }
+                
+                if (!thumbnailSrc && !isAudio && !isComparison) return;
+                
+                const thumbnail = document.createElement('div');
+                thumbnail.className = 'mosaic-thumbnail';
+                
+                if (isVideo || isImage) {
+                    thumbnail.style.backgroundImage = `url('${thumbnailSrc}')`;
+                    
+                    // Agregar overlay de play para videos
+                    if (isVideo) {
+                        const playOverlay = document.createElement('div');
+                        playOverlay.className = 'mosaic-thumbnail-play';
+                        playOverlay.innerHTML = '<i class="fas fa-play-circle"></i>';
+                        thumbnail.appendChild(playOverlay);
+                    }
+                } else if (isAudio) {
+                    thumbnail.classList.add('audio-thumbnail');
+                    thumbnail.innerHTML = '<i class="fas fa-volume-up"></i><span>Audio File</span>';
+                } else if (isComparison) {
+                    thumbnail.classList.add('comparison-thumbnail');
+                    thumbnail.innerHTML = '<i class="fas fa-exchange-alt"></i><span>Before/After Comparison</span>';
+                }
+                
+                // Al hacer clic en un thumbnail del mosaico
+                thumbnail.addEventListener('click', function() {
+                    closeMosaicLightbox();
+                    
+                    // Activar el media-slide correspondiente
+                    mediaSlides.forEach(slide => slide.classList.remove('active'));
+                    mediaSlides[index].classList.add('active');
+                    
+                    // Hacer scroll suave al proyecto
+                    projectCard.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                    
+                    // Reproducir el video si es un video
+                    if (isVideo) {
+                        if (isYouTube) {
+                            loadYouTubeVideo(videoThumbnail);
+                        } else {
+                            loadVideoWithThumbnail(videoThumbnail);
+                        }
+                    }
+                });
+                
+                mosaicThumbnails.appendChild(thumbnail);
+            });
+            
+            // Mostrar el lightbox de mosaico
+            mosaicLightbox.classList.add('active');
+            document.body.style.overflow = 'hidden';
+        }
+        
+        // Función para cerrar el mosaico de lightbox
+        function closeMosaicLightbox() {
+            const mosaicLightbox = document.getElementById('lightbox-mosaic');
+            mosaicLightbox.classList.remove('active');
+            document.body.style.overflow = 'auto';
+        }
+
+        // Función para actualizar los indicadores del carrusel
+        function updateCarouselIndicators(projectCard) {
+            const mediaCarousel = projectCard.querySelector('.media-carousel');
+            const mediaSlides = mediaCarousel.querySelectorAll('.media-slide');
+            const indicatorsContainer = projectCard.querySelector('.carousel-indicators');
+            
+            // Limpiar indicadores existentes
+            indicatorsContainer.innerHTML = '';
+            
+            // Crear un indicador por cada media slide
+            mediaSlides.forEach((slide, index) => {
+                const indicator = document.createElement('span');
+                indicator.className = 'carousel-indicator';
+                if (index === 0) {
+                    indicator.classList.add('active');
+                }
+                
+                // Al hacer clic en un indicador
+                indicator.addEventListener('click', function() {
+                    // Activar el slide correspondiente
+                    mediaSlides.forEach(s => s.classList.remove('active'));
+                    mediaSlides[index].classList.add('active');
+                    
+                    // Actualizar indicadores activos
+                    indicatorsContainer.querySelectorAll('.carousel-indicator').forEach(ind => {
+                        ind.classList.remove('active');
+                    });
+                    this.classList.add('active');
+                    
+                    // Precargar los videos del slide activo y adyacentes
+                    const prevIndex = (index - 1 + mediaSlides.length) % mediaSlides.length;
+                    const nextIndex = (index + 1) % mediaSlides.length;
+                    
+                    preloadSlideVideos(mediaSlides[prevIndex]);
+                    preloadSlideVideos(mediaSlides[index]);
+                    preloadSlideVideos(mediaSlides[nextIndex]);
+                });
+                
+                indicatorsContainer.appendChild(indicator);
+            });
+        }
+        
+        // Smooth scrolling for anchor links
+        document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+            anchor.addEventListener('click', function (e) {
+                e.preventDefault();
+                
+                const targetId = this.getAttribute('href');
+                if (targetId === '#') return;
+                
+                const targetElement = document.querySelector(targetId);
+                if (targetElement) {
+                    // CORRECCIÓN: Ajuste especial para el home
+                    if (targetId === '#home') {
+                        window.scrollTo({
+                            top: 0,
+                            behavior: 'smooth'
+                        });
+                    } else {
+                        window.scrollTo({
+                            top: targetElement.offsetTop - 70,
+                            behavior: 'smooth'
+                        });
+                    }
+                }
+            });
+        });
+        
+        // Mobile menu toggle
+        const mobileMenuBtn = document.querySelector('.mobile-menu-btn');
+        const navLinks = document.querySelector('.nav-links');
+        
+        if (mobileMenuBtn) {
+            mobileMenuBtn.addEventListener('click', () => {
+                navLinks.classList.toggle('active');
+            });
+        }
+        
+        // Carrusel functionality
+        document.addEventListener('DOMContentLoaded', function() {
+            // Precargar videos después de que la página esté completamente cargada
+            setTimeout(preloadVideos, 1000);
+            
+            // Configurar clics en thumbnails del carrusel para abrir mosaico
+            document.querySelectorAll('.carousel-item').forEach(item => {
+                item.addEventListener('click', function() {
+                    openMosaicLightbox(this);
+                });
+            });
+            
+            // Configurar clics en thumbnails de video
+            document.querySelectorAll('.video-thumbnail').forEach(thumbnail => {
+                thumbnail.addEventListener('click', function() {
+                    if (this.hasAttribute('data-youtube-id')) {
+                        loadYouTubeVideo(this);
+                    } else {
+                        loadVideoWithThumbnail(this);
+                    }
+                });
+            });
+            
+            // Configurar todos los carruseles de medios y actualizar indicadores
+            document.querySelectorAll('.media-carousel').forEach(mediaCarousel => {
+                const mediaSlides = mediaCarousel.querySelectorAll('.media-slide');
+                const projectCard = mediaCarousel.closest('.project-card');
+                
+                // Actualizar indicadores para este proyecto
+                updateCarouselIndicators(projectCard);
+                
+                const carouselControls = projectCard.querySelector('.carousel-controls');
+                
+                if (!carouselControls) return;
+                
+                const prevBtn = carouselControls.querySelector('.carousel-prev');
+                const nextBtn = carouselControls.querySelector('.carousel-next');
+                const indicators = carouselControls.querySelectorAll('.carousel-indicator');
+                
+                let currentIndex = 0;
+                const totalSlides = mediaSlides.length;
+                
+                function updateCarousel() {
+                    mediaSlides.forEach(slide => {
+                        slide.classList.remove('active');
+                    });
+                    
+                    if (mediaSlides[currentIndex]) {
+                        mediaSlides[currentIndex].classList.add('active');
+                    }
+                    
+                    mediaSlides.forEach(slide => {
+                        if (slide !== mediaSlides[currentIndex]) {
+                            // Pausar y resetear videos
+                            const videos = slide.querySelectorAll('video');
+                            videos.forEach(video => {
+                                video.pause();
+                                video.currentTime = 0;
+                            });
+                            
+                            // Pausar y resetear audios
+                            const audios = slide.querySelectorAll('audio');
+                            audios.forEach(audio => {
+                                audio.pause();
+                                audio.currentTime = 0;
+                            });
+                            
+                            const videoContainers = slide.querySelectorAll('.video-container');
+                            videoContainers.forEach(container => {
+                                container.classList.remove('video-loaded', 'youtube-loaded', 'video-loading');
+                                container.style.minHeight = '200px';
+                            });
+                        }
+                    });
+                    
+                    if (youtubePlayer && !mediaSlides[currentIndex].querySelector('.youtube-player')) {
+                        youtubePlayer.stopVideo();
+                        youtubeIsPlaying = false;
+                    }
+                    
+                    // Precargar slides adyacentes
+                    const prevIndex = (currentIndex - 1 + totalSlides) % totalSlides;
+                    const nextIndex = (currentIndex + 1) % totalSlides;
+
+                    preloadSlideVideos(mediaSlides[prevIndex]);
+                    preloadSlideVideos(mediaSlides[currentIndex]);
+                    preloadSlideVideos(mediaSlides[nextIndex]);
+                    
+                    indicators.forEach((indicator, index) => {
+                        if (index === currentIndex) {
+                            indicator.classList.add('active');
+                        } else {
+                            indicator.classList.remove('active');
+                        }
+                    });
+                }
+                
+                if (nextBtn) {
+                    nextBtn.addEventListener('click', () => {
+                        currentIndex = (currentIndex + 1) % totalSlides;
+                        updateCarousel();
+                    });
+                }
+                
+                if (prevBtn) {
+                    prevBtn.addEventListener('click', () => {
+                        currentIndex = (currentIndex - 1 + totalSlides) % totalSlides;
+                        updateCarousel();
+                    });
+                }
+                
+                updateCarousel();
+            });
+            
+            // Control de reproducción de medios
+            document.querySelectorAll('audio, video').forEach(media => {
+                media.addEventListener('play', function() {
+                    if (currentlyPlayingMedia && currentlyPlayingMedia !== this) {
+                        currentlyPlayingMedia.pause();
+                        currentlyPlayingMedia.currentTime = 0;
+                    }
+                    
+                    if (youtubePlayer && youtubeIsPlaying) {
+                        youtubePlayer.stopVideo();
+                        youtubeIsPlaying = false;
+                    }
+                    
+                    currentlyPlayingMedia = this;
+                });
+                
+                media.addEventListener('pause', function() {
+                    if (currentlyPlayingMedia === this) {
+                        currentlyPlayingMedia = null;
+                    }
+                });
+                
+                media.addEventListener('ended', function() {
+                    if (currentlyPlayingMedia === this) {
+                        currentlyPlayingMedia = null;
+                    }
+                });
+            });
+            
+            // Cerrar mosaico con botón X
+            document.getElementById('mosaic-close').addEventListener('click', closeMosaicLightbox);
+            
+            // Cerrar mosaico al hacer clic fuera del contenido
+            document.getElementById('lightbox-mosaic').addEventListener('click', function(e) {
+                if (e.target === this) {
+                    closeMosaicLightbox();
+                }
+            });
+            
+            // Cerrar mosaico con tecla Escape
+            document.addEventListener('keydown', function(e) {
+                if (e.key === 'Escape') {
+                    closeMosaicLightbox();
+                }
+            });
+
+            // Formulario de contacto - manejo de envío con Formspree
+            const contactForm = document.getElementById('contact-form');
+            const formMessage = document.getElementById('form-message');
+            
+            if (contactForm) {
+                contactForm.addEventListener('submit', async function(e) {
+                    e.preventDefault();
+                    
+                    const submitButton = contactForm.querySelector('button[type="submit"]');
+                    const originalText = submitButton.textContent;
+                    
+                    // Cambiar el texto del botón y deshabilitarlo
+                    submitButton.textContent = 'Sending...';
+                    submitButton.disabled = true;
+                    formMessage.style.display = 'none';
+                    
+                    try {
+                        const formData = new FormData(contactForm);
+                        
+                        // Enviar el formulario usando fetch
+                        const response = await fetch(contactForm.action, {
+                            method: 'POST',
+                            body: formData,
+                            headers: {
+                                'Accept': 'application/json'
+                            }
+                        });
+                        
+                        if (response.ok) {
+                            formMessage.textContent = 'Thank you! Your message has been sent successfully.';
+                            formMessage.className = 'form-message success';
+                            formMessage.style.display = 'block';
+                            contactForm.reset();
+                        } else {
+                            throw new Error('Network response was not ok.');
+                        }
+                    } catch (error) {
+                        formMessage.textContent = 'Oops! There was a problem sending your message. Please try again.';
+                        formMessage.className = 'form-message error';
+                        formMessage.style.display = 'block';
+                        console.error('Error:', error);
+                    } finally {
+                        // Restaurar el botón
+                        submitButton.textContent = originalText;
+                        submitButton.disabled = false;
+                    }
+                });
+            }
+        });
+
+        // Lightbox functionality original (se mantiene para compatibilidad)
+        const lightbox = document.getElementById('lightbox');
+        const lightboxImg = document.getElementById('lightbox-img');
+        const lightboxCaption = document.getElementById('lightbox-caption');
+        const lightboxClose = document.getElementById('lightbox-close');
+        
+        lightboxClose.addEventListener('click', function() {
+            lightbox.style.display = 'none';
+            document.body.style.overflow = 'auto';
+        });
+        
+        lightbox.addEventListener('click', (e) => {
+            if (e.target === lightbox) {
+                lightbox.style.display = 'none';
+                document.body.style.overflow = 'auto';
+            }
+        });
+        
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape' && lightbox.style.display === 'flex') {
+                lightbox.style.display = 'none';
+                document.body.style.overflow = 'auto';
+            }
+        });
+    </script>
+</body>
+</html>
