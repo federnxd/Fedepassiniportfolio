@@ -9,22 +9,40 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;700&family=EB+Garamond:ital,wght@0,400;0,500;1,400&family=Montserrat:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../brand.css">
+<link rel="stylesheet" href="../navbar.css">
 <link rel="stylesheet" href="../styles.css">
 </head>
 <body>
 
-  <header class="bar">
-    <div class="bar-in wrap">
-      <a class="brand" href="../" aria-label="M&iacute;tica Studio — home">
+  <header class="mitica-bar">
+    <div class="bar-in">
+      <a class="brand" href="../" aria-label="M&iacute;tica Studio &mdash; home">
         <img class="brand-mark" src="../brand/mitica-studio_icono_1x1.svg" alt="" width="1000" height="1000">
         <span class="brand-name"><span class="bn-mitica">M&iacute;tica</span><span class="bn-word">Studio</span></span>
       </a>
-      <nav class="nav" aria-label="Sections">
-          <a class="nav-link" href="/audio">AUDIO</a>
-          <a class="nav-link" href="/books">BOOKS</a>
-          <a class="nav-link" aria-current="page" href="/designs">DESIGNS</a>
-          <a class="nav-link" href="/remotejobs">JOBS</a>
-      </nav>
+      <ul class="nav" aria-label="Sections">
+          <li class="nav-item" style="--menu-accent: var(--audio)">
+            <a class="nav-link" href="/audio" aria-haspopup="true">AUDIO</a>
+            <div class="nav-menu" role="menu" aria-label="Audio sections">
+              <a href="/audio#sound-design-redesigns">Sound Design &mdash; Redesigns</a>
+              <a href="/audio#dialogue-editing">Voice Editing and Enhancement</a>
+              <a href="/audio#mixing-mastering">Mixing &amp; Mastering</a>
+              <a href="/audio#documentaries">Documentaries</a>
+              <a href="/audio#audio-restoration">Audio Restoration</a>
+              <a href="/audio#commercial-spots">Commercial Spots</a>
+              <a href="/audio#modular-synthesis">Modular Synthesis</a>
+              <a href="/audio#studio-sessions">Studio Sessions</a>
+              <a href="/audio#acoustic-designs">Acoustic Designs</a>
+              <hr>
+              <a href="/audio#about">About Me</a>
+              <a href="/audio#contact">Contact</a>
+            </div>
+          </li>
+          <li class="nav-item"><a class="nav-link" href="/books">BOOKS</a></li>
+          <li class="nav-item"><a class="nav-link" aria-current="page" href="/designs">DESIGNS</a></li>
+          <li class="nav-item"><a class="nav-link" href="/remotejobs">JOBS</a></li>
+      </ul>
     </div>
   </header>
 
@@ -43,5 +61,27 @@
     </div>
   </footer>
 
+<script>
+(function () {
+  var bar = document.querySelector('.mitica-bar');
+  if (!bar) return;
+  var fine = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
+  if (fine) return;                       // con mouse alcanza el CSS
+  bar.querySelectorAll('.nav-item > .nav-menu').forEach(function (menu) {
+    var item = menu.parentNode, link = item.querySelector('.nav-link');
+    link.addEventListener('click', function (e) {
+      if (item.getAttribute('data-open') !== 'true') {
+        e.preventDefault();               // el primer toque abre; el segundo entra
+        item.setAttribute('data-open', 'true');
+      }
+    });
+  });
+  document.addEventListener('click', function (e) {
+    bar.querySelectorAll('[data-open="true"]').forEach(function (it) {
+      if (!it.contains(e.target)) it.removeAttribute('data-open');
+    });
+  });
+})();
+</script>
 </body>
 </html>

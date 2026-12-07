@@ -5,6 +5,8 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Federico Passini - Audio Post-Production Specialist</title>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="../brand.css">
+    <link rel="stylesheet" href="../navbar.css">
     <style>
         :root {
             --color-primary: #2c3e50;
@@ -1307,38 +1309,38 @@
 </head>
 <body>
     <div class="page-container">
-        <header>
-            <div class="header-content">
-                <nav>
-                    <div class="logo">
-                        <i class="fas fa-wave-square"></i>
-                        <span>Federico Passini - Audio Services</span>
-                    </div>
-                    <button class="mobile-menu-btn">
-                        <i class="fas fa-bars"></i>
-                    </button>
-                    <ul class="nav-links">
-                        <li><a href="#home">Home</a></li>
-                        <li class="dropdown">
-                            <a href="#projects">Projects</a>
-                            <div class="dropdown-content">
-                                <a href="#sound-design-redesigns">Sound Design - Redesigns</a>
-                                <a href="#dialogue-editing">Voice Editing and Enhancement</a>
-                                <a href="#mixing-mastering">Mixing & Mastering</a>
-                                <a href="#documentaries">Documentaries</a>
-                                <a href="#audio-restoration">Audio Restoration</a>
-                                <a href="#commercial-spots">Commercial Spots</a>
-                                <a href="#modular-synthesis">Modular Synthesis</a>
-                                <a href="#studio-sessions">Studio Sessions</a>
-                                <a href="#acoustic-designs">Acoustic Designs</a>
-                            </div>
-                        </li>
-                        <li><a href="#about">About Me</a></li>
-                        <li><a href="#contact">Contact</a></li>
-                    </ul>
-                </nav>
+        <!-- MITICA-NAV -->
+  <header class="mitica-bar">
+    <div class="bar-in">
+      <a class="brand" href="../" aria-label="M&iacute;tica Studio &mdash; home">
+        <img class="brand-mark" src="../brand/mitica-studio_icono_1x1.svg" alt="" width="1000" height="1000">
+        <span class="brand-name"><span class="bn-mitica">M&iacute;tica</span><span class="bn-word">Studio</span></span>
+      </a>
+      <ul class="nav" aria-label="Sections">
+          <li class="nav-item" style="--menu-accent: var(--audio)">
+            <a class="nav-link" aria-current="page" href="/audio" aria-haspopup="true">AUDIO</a>
+            <div class="nav-menu" role="menu" aria-label="Audio sections">
+              <a href="#sound-design-redesigns">Sound Design &mdash; Redesigns</a>
+              <a href="#dialogue-editing">Voice Editing and Enhancement</a>
+              <a href="#mixing-mastering">Mixing &amp; Mastering</a>
+              <a href="#documentaries">Documentaries</a>
+              <a href="#audio-restoration">Audio Restoration</a>
+              <a href="#commercial-spots">Commercial Spots</a>
+              <a href="#modular-synthesis">Modular Synthesis</a>
+              <a href="#studio-sessions">Studio Sessions</a>
+              <a href="#acoustic-designs">Acoustic Designs</a>
+              <hr>
+              <a href="#about">About Me</a>
+              <a href="#contact">Contact</a>
             </div>
-        </header>
+          </li>
+          <li class="nav-item"><a class="nav-link" href="/books">BOOKS</a></li>
+          <li class="nav-item"><a class="nav-link" href="/designs">DESIGNS</a></li>
+          <li class="nav-item"><a class="nav-link" href="/remotejobs">JOBS</a></li>
+      </ul>
+    </div>
+  </header>
+<!-- /MITICA-NAV -->
 
         <div class="hero-container" id="home">
             <div class="hero-cover"></div>
@@ -3008,5 +3010,27 @@
             }
         });
     </script>
+<script>
+(function () {
+  var bar = document.querySelector('.mitica-bar');
+  if (!bar) return;
+  var fine = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
+  if (fine) return;                       // con mouse alcanza el CSS
+  bar.querySelectorAll('.nav-item > .nav-menu').forEach(function (menu) {
+    var item = menu.parentNode, link = item.querySelector('.nav-link');
+    link.addEventListener('click', function (e) {
+      if (item.getAttribute('data-open') !== 'true') {
+        e.preventDefault();               // el primer toque abre; el segundo entra
+        item.setAttribute('data-open', 'true');
+      }
+    });
+  });
+  document.addEventListener('click', function (e) {
+    bar.querySelectorAll('[data-open="true"]').forEach(function (it) {
+      if (!it.contains(e.target)) it.removeAttribute('data-open');
+    });
+  });
+})();
+</script>
 </body>
 </html>

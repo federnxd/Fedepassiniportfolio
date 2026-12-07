@@ -1,0 +1,168 @@
+/* =================================================================
+   MÍTICA STUDIO — la barra fija.
+   Todo acá cuelga de .mitica-bar, para poder montarla en una página
+   que ya tiene estilos propios sin pisarle nada.
+   ================================================================= */
+.mitica-bar, .mitica-bar * { box-sizing: border-box; }
+
+.mitica-bar {
+  position: sticky;
+  top: 0;
+  z-index: 900;
+  height: var(--bar-h, 64px);
+  background: rgba(11,14,16,.92);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border-bottom: 1px solid var(--rule, rgba(244,235,217,.14));
+  font-family: var(--sans, system-ui, sans-serif);
+  line-height: 1.6;
+}
+
+.mitica-bar a { text-decoration: none; color: inherit; }
+.mitica-bar img { display: block; }
+
+.mitica-bar .bar-in {
+  height: 100%;
+  width: 100%;
+  max-width: var(--maxw, 1140px);
+  margin-inline: auto;
+  padding-inline: var(--gutter, 24px);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.mitica-bar .brand { display: flex; align-items: center; gap: 11px; flex-shrink: 0; }
+
+/* el tile del logo es casi del color de la barra: un borde lo separa */
+.mitica-bar .brand-mark {
+  width: 34px;
+  height: 34px;
+  border-radius: 5px;
+  border: 1px solid rgba(244,235,217,.22);
+}
+
+/* reproduce la composición del logo: MÍTICA calcado + STUDIO en sans espaciada */
+.mitica-bar .brand-name {
+  display: inline-flex;
+  align-items: baseline;
+  gap: .5em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  color: var(--cream, #F4EBD9);
+}
+
+.mitica-bar .bn-mitica { font-family: var(--display, Georgia, serif); font-weight: 700; font-size: 16px; letter-spacing: .03em; }
+.mitica-bar .bn-word   { font-family: var(--word, sans-serif);        font-weight: 700; font-size: 10px; letter-spacing: .2em; }
+
+.mitica-bar .nav {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  height: 100%;
+}
+
+.mitica-bar .nav-item { position: relative; display: flex; align-items: center; height: 100%; }
+
+/* mismo recuadro leve que el tile de la barra */
+.mitica-bar .nav-link {
+  display: inline-block;
+  padding: 7px 13px;
+  border: 1px solid rgba(244,235,217,.22);
+  border-radius: 5px;
+  font-size: 11.5px;
+  font-weight: 500;
+  letter-spacing: .13em;
+  color: var(--cream-dim, #A9A49A);
+  white-space: nowrap;
+  transition: color .18s, background-color .18s, border-color .18s;
+}
+
+.mitica-bar .nav-link:hover,
+.mitica-bar .nav-link:focus-visible,
+.mitica-bar .nav-item[data-open="true"] > .nav-link {
+  color: var(--cream, #F4EBD9);
+  border-color: rgba(244,235,217,.45);
+  background: rgba(244,235,217,.07);
+}
+
+.mitica-bar .nav-link[aria-current="page"] {
+  color: var(--cream, #F4EBD9);
+  border-color: rgba(244,235,217,.45);
+}
+
+/* ---- el desplegable de AUDIO ---- */
+.mitica-bar .nav-menu {
+  position: absolute;
+  top: 100%;
+  right: 0;
+  min-width: 248px;
+  padding: 7px;
+  background: #11161A;
+  border: 1px solid var(--rule, rgba(244,235,217,.14));
+  border-radius: 7px;
+  box-shadow: 0 14px 34px rgba(0,0,0,.5);
+  opacity: 0;
+  visibility: hidden;
+  transform: translateY(-5px);
+  transition: opacity .15s, transform .15s, visibility .15s;
+}
+
+.mitica-bar .nav-item:hover > .nav-menu,
+.mitica-bar .nav-item:focus-within > .nav-menu,
+.mitica-bar .nav-item[data-open="true"] > .nav-menu {
+  opacity: 1;
+  visibility: visible;
+  transform: translateY(0);
+}
+
+.mitica-bar .nav-menu a {
+  display: block;
+  padding: 7px 11px;
+  border-radius: 4px;
+  font-size: 13px;
+  font-weight: 400;
+  letter-spacing: .01em;
+  color: var(--cream-dim, #A9A49A);
+  white-space: nowrap;
+  transition: color .15s, background-color .15s;
+}
+
+.mitica-bar .nav-menu a:hover,
+.mitica-bar .nav-menu a:focus-visible {
+  color: var(--cream, #F4EBD9);
+  background: rgba(244,235,217,.08);
+}
+
+.mitica-bar .nav-menu hr {
+  margin: 6px 11px;
+  border: 0;
+  border-top: 1px solid var(--rule, rgba(244,235,217,.14));
+}
+
+/* la franja del color de la rama, arriba del desplegable */
+.mitica-bar .nav-menu::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto 0;
+  height: 2px;
+  border-radius: 7px 7px 0 0;
+  background: var(--menu-accent, var(--audio, #1E4D5C));
+}
+
+@media (max-width: 720px) {
+  .mitica-bar { --gutter: 16px; --bar-h: 58px; }
+  .mitica-bar .brand-name { display: none; }
+  .mitica-bar .nav { gap: 6px; }
+  .mitica-bar .nav-link { padding: 6px 9px; font-size: 11.5px; letter-spacing: .1em; }
+  .mitica-bar .nav-menu { min-width: 216px; max-height: 64svh; overflow-y: auto; }
+  .mitica-bar .nav-menu a { padding: 9px 11px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mitica-bar * { transition: none !important; }
+}

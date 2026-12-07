@@ -1,0 +1,30 @@
+/* =================================================================
+   MÍTICA STUDIO — la identidad.
+   ESTE ES EL ÚNICO LUGAR donde viven los colores y las tipografías.
+   Cambiar una línea de acá cambia el sitio entero.
+   ================================================================= */
+:root {
+  --ink:        #0B0E10;   /* fondo de página */
+  --ink-soft:   #141A1E;   /* superficies */
+  --cream:      #F4EBD9;   /* texto principal */
+  --cream-dim:  #A9A49A;   /* texto secundario */
+  --rule:       rgba(244,235,217,.14);
+
+  --studio:     #161B1F;
+  --audio:      #1E4D5C;
+  --books:      #8B5A3C;
+  --designs:    #2F7F73;
+  --jobs:       #6B4E8C;
+
+  /* Las dos letras del logo (LOGO-MITICA-STUDIO.md §6.3 y §6.4).
+     MÍTICA está calcada, no es una fuente: Cinzel 700 es lo más parecido.
+     STUDIO y las palabras de rama son Montserrat 700 con espaciado amplio. */
+  --display: "Cinzel", Georgia, serif;
+  --word:    "Montserrat", system-ui, sans-serif;
+  --serif:   "EB Garamond", Georgia, "Times New Roman", serif;
+  --sans:    "Montserrat", system-ui, -apple-system, "Segoe UI", sans-serif;
+
+  --bar-h: 64px;
+  --gutter: 24px;
+  --maxw: 1140px;
+}
