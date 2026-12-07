@@ -7,6 +7,9 @@
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <link rel="stylesheet" href="../brand.css">
     <link rel="stylesheet" href="../navbar.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;700&family=EB+Garamond:ital,wght@0,400;0,500;1,400&family=Montserrat:wght@400;500;700&display=swap" rel="stylesheet">
     <style>
         :root {
             --color-primary: #2c3e50;
@@ -1306,6 +1309,71 @@
             }
         }
     </style>
+    <!-- MITICA-FIX -->
+    <style>
+      /* El hero traia la portada como imagen de fondo, con la leyenda dibujada
+         adentro. Ahora el logo y la leyenda son contenido real. */
+      .hero-cover {
+        background-image: none !important;
+        background-color: var(--ink, #0B0E10) !important;
+        color: var(--cream, #F4EBD9) !important;
+        /* la barra vieja era flotante y estos 50px la compensaban; la nueva
+           ocupa su lugar, asi que sobraban y cortaban los botones de abajo */
+        margin-top: 0 !important;
+        height: auto !important;
+        min-height: calc(100svh - var(--bar-h, 64px) - 142px);
+        gap: clamp(10px, 1.6vh, 18px);
+        padding: clamp(24px, 4vh, 48px) 24px;
+      }
+
+      .mitica-hero-logo {
+        width: clamp(140px, 19vh, 204px);
+        height: auto;
+        aspect-ratio: 1 / 1;
+        border-radius: 12px;
+      }
+
+      /* misma jerarquia que el logo: el nombre en la romana, el rol en sans espaciada */
+      .mitica-hero-name {
+        margin: clamp(6px, 1.4vh, 14px) 0 0;
+        font-family: var(--display, Georgia, serif);
+        font-weight: 700;
+        font-size: clamp(1.5rem, 1rem + 2.2vw, 2.7rem);
+        line-height: 1.1;
+        letter-spacing: .03em;
+        text-transform: uppercase;
+        color: var(--cream, #F4EBD9);
+      }
+
+      .mitica-hero-role {
+        margin: 0;
+        font-family: var(--word, sans-serif);
+        font-weight: 700;
+        font-size: clamp(.68rem, .58rem + .45vw, .92rem);
+        letter-spacing: .19em;
+        line-height: 1.45;
+        text-transform: uppercase;
+        text-wrap: balance;
+        color: var(--cream, #F4EBD9);
+      }
+
+      .mitica-hero-tag {
+        margin: clamp(4px, 1vh, 10px) 0 0;
+        max-width: 34em;
+        font-family: var(--serif, Georgia, serif);
+        font-size: clamp(.98rem, .9rem + .35vw, 1.2rem);
+        line-height: 1.4;
+        color: var(--cream-dim, #A9A49A);
+        text-wrap: balance;
+      }
+
+      .hero-buttons-container { padding-bottom: 18px; }
+
+      @media (max-width: 720px) {
+        .hero-cover { min-height: calc(100svh - var(--bar-h, 58px) - 150px); }
+      }
+    </style>
+    <!-- /MITICA-FIX -->
 </head>
 <body>
     <div class="page-container">
@@ -1317,33 +1385,32 @@
         <span class="brand-name"><span class="bn-mitica">M&iacute;tica</span><span class="bn-word">Studio</span></span>
       </a>
       <ul class="nav" aria-label="Sections">
-          <li class="nav-item" style="--menu-accent: var(--audio)">
+          <li class="nav-item" style="--brand: #1E4D5C; --menu-accent: #1E4D5C">
             <a class="nav-link" aria-current="page" href="/audio" aria-haspopup="true">AUDIO</a>
             <div class="nav-menu" role="menu" aria-label="Audio sections">
-              <a href="#sound-design-redesigns">Sound Design &mdash; Redesigns</a>
-              <a href="#dialogue-editing">Voice Editing and Enhancement</a>
-              <a href="#mixing-mastering">Mixing &amp; Mastering</a>
-              <a href="#documentaries">Documentaries</a>
-              <a href="#audio-restoration">Audio Restoration</a>
-              <a href="#commercial-spots">Commercial Spots</a>
-              <a href="#modular-synthesis">Modular Synthesis</a>
-              <a href="#studio-sessions">Studio Sessions</a>
-              <a href="#acoustic-designs">Acoustic Designs</a>
-              <hr>
+              <a href="#projects">My Projects</a>
               <a href="#about">About Me</a>
               <a href="#contact">Contact</a>
             </div>
           </li>
-          <li class="nav-item"><a class="nav-link" href="/books">BOOKS</a></li>
-          <li class="nav-item"><a class="nav-link" href="/designs">DESIGNS</a></li>
-          <li class="nav-item"><a class="nav-link" href="/remotejobs">JOBS</a></li>
+          <li class="nav-item" style="--brand: #8B5A3C; --menu-accent: #8B5A3C"><a class="nav-link" href="/books">BOOKS</a></li>
+          <li class="nav-item" style="--brand: #2F7F73; --menu-accent: #2F7F73"><a class="nav-link" href="/designs">DESIGNS</a></li>
+          <li class="nav-item" style="--brand: #6B4E8C; --menu-accent: #6B4E8C"><a class="nav-link" href="/remotejobs">JOBS</a></li>
       </ul>
     </div>
   </header>
 <!-- /MITICA-NAV -->
 
         <div class="hero-container" id="home">
-            <div class="hero-cover"></div>
+            <!-- MITICA-HERO -->
+        <div class="hero-cover">
+            <img class="mitica-hero-logo" src="../brand/mitica-audio_A_1x1.svg"
+                 alt="M&iacute;tica Audio" width="1000" height="1000">
+            <p class="mitica-hero-name">Federico Passini</p>
+            <p class="mitica-hero-role">Audio production and post-production specialist</p>
+            <p class="mitica-hero-tag">Bringing your projects to life with highest quality sound.</p>
+        </div>
+        <!-- /MITICA-HERO -->
             <div class="hero-buttons-container">
                 <div class="hero-buttons">
                     <a href="#projects" class="btn">View My Work</a>

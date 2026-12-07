@@ -68,11 +68,13 @@
 
 .mitica-bar .nav-item { position: relative; display: flex; align-items: center; height: 100%; }
 
-/* mismo recuadro leve que el tile de la barra */
+/* Cada botón lleva el color de su rama, el mismo del logo. En reposo apenas
+   se insinúa; al pasar el mouse el borde se enciende y el fondo se tiñe. */
 .mitica-bar .nav-link {
   display: inline-block;
   padding: 7px 13px;
   border: 1px solid rgba(244,235,217,.22);
+  border-color: color-mix(in srgb, var(--brand, #F4EBD9) 62%, transparent);
   border-radius: 5px;
   font-size: 11.5px;
   font-weight: 500;
@@ -84,23 +86,23 @@
 
 .mitica-bar .nav-link:hover,
 .mitica-bar .nav-link:focus-visible,
-.mitica-bar .nav-item[data-open="true"] > .nav-link {
-  color: var(--cream, #F4EBD9);
-  border-color: rgba(244,235,217,.45);
-  background: rgba(244,235,217,.07);
-}
-
+.mitica-bar .nav-item[data-open="true"] > .nav-link,
 .mitica-bar .nav-link[aria-current="page"] {
   color: var(--cream, #F4EBD9);
   border-color: rgba(244,235,217,.45);
+  border-color: color-mix(in srgb, var(--brand, #F4EBD9) 100%, transparent);
+  background: rgba(244,235,217,.07);
+  background: color-mix(in srgb, var(--brand, #F4EBD9) 26%, transparent);
 }
 
 /* ---- el desplegable de AUDIO ---- */
+/* se abre hacia la derecha, alineado al borde izquierdo de su botón */
 .mitica-bar .nav-menu {
   position: absolute;
   top: 100%;
-  right: 0;
-  min-width: 248px;
+  left: 0;
+  right: auto;
+  min-width: 212px;
   padding: 7px;
   background: #11161A;
   border: 1px solid var(--rule, rgba(244,235,217,.14));
@@ -164,7 +166,8 @@ html { scroll-behavior: smooth; }
   .mitica-bar .brand-name { display: none; }
   .mitica-bar .nav { gap: 6px; }
   .mitica-bar .nav-link { padding: 6px 9px; font-size: 11.5px; letter-spacing: .1em; }
-  .mitica-bar .nav-menu { min-width: 216px; max-height: 64svh; overflow-y: auto; }
+  /* en pantalla angosta se alinea al borde derecho, para no salirse */
+  .mitica-bar .nav-menu { left: auto; right: 0; min-width: 196px; max-height: 64svh; overflow-y: auto; }
   .mitica-bar .nav-menu a { padding: 9px 11px; }
 }
 
