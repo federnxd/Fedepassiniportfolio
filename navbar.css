@@ -154,6 +154,11 @@
   background: var(--menu-accent, var(--audio, #1E4D5C));
 }
 
+/* la barra es fija: al llegar por un enlace con ancla, la sección tiene que
+   frenar DEBAJO de ella y no quedar tapada. Va acá porque es culpa de la barra. */
+:target { scroll-margin-top: calc(var(--bar-h, 64px) + 14px); }
+html { scroll-behavior: smooth; }
+
 @media (max-width: 720px) {
   .mitica-bar { --gutter: 16px; --bar-h: 58px; }
   .mitica-bar .brand-name { display: none; }
